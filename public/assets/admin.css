@@ -1,0 +1,550 @@
+/* ===========================================================================
+   The roastery desk: /admin
+   ---------------------------------------------------------------------------
+   Loaded only on the admin pages. It takes the shop's palette tokens from
+   system.css so the back office is recognisably Ambra, but none of its layout
+   rules: there are no whole-screen sections here, no closing footer and no
+   measure — a table wants the width it wants.
+
+   Written as real classes rather than Tailwind utilities on purpose. The
+   kit's system.css is unlayered, so its bare `a { color: inherit }` beats any
+   layered Tailwind text colour no matter how specific; a link styled with
+   `text-*` here would come out invisible. These rules are unlayered too, and
+   win on specificity instead.
+   ========================================================================= */
+
+.admin {
+  --rail: 248px;
+  --admin-gap: 24px;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------- opting out
+   The kit gives every `main > section` a whole screen of height and a
+   screen's top padding — that is the storefront's rhythm, and page.css
+   extends it with a min-height so a long section grows instead of covering
+   the next one. A panel on the desk is a box in a stack, not a screen, and
+   it is a <section> directly inside <main>, so all of that lands on it: the
+   first version of this page had a 900px-tall panel with its heading pushed
+   121px down. Take it back.
+
+   The selector is long because it has to outrank both of them, and they are
+   not weak: page.css's is `main > :is(section, .section):not(.hero, …)`,
+   which scores (0,2,1) — two class-level pseudos. An obvious
+   `.admin__main > section` scores (0,1,2) and loses, which is how the first
+   attempt at this fixed the padding and left the 900px min-height behind. */
+.admin main.admin__main > :is(section, .section) {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  display: block;
+}
+
+/* ------------------------------------------------------------------ rail */
+
+.admin__rail {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  padding: 24px 16px;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.admin__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 8px;
+  font: 400 19px/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.admin__mark {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.admin__brandsub {
+  display: block;
+  font: 400 11px/1.4 var(--font-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin__nav {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-inline: 10px;
+  border-radius: 2px;
+  color: var(--ink);
+  text-decoration: none;
+  font: 500 14px/1 var(--font-text);
+}
+
+.admin__link:hover {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+.admin__link[aria-current="page"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.admin__who {
+  margin-top: auto;
+  padding: 12px 10px 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.admin__whoname {
+  font: 500 14px/1.3 var(--font-text);
+}
+
+.admin__whomail {
+  font: 400 12px/1.3 var(--font-text);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.admin__signout,
+.admin__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: 400 13px/1 var(--font-text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.admin__signout:hover,
+.admin__back:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ------------------------------------------------------------------ main */
+
+.admin__main {
+  min-width: 0;
+  padding: 32px clamp(20px, 3vw, 44px) 72px;
+  display: grid;
+  gap: var(--admin-gap);
+  align-content: start;
+}
+
+.admin__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 4px;
+}
+
+.admin__title {
+  font: 400 clamp(26px, 1.4vw + 20px, 34px) /1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.admin__lead {
+  margin-top: 6px;
+  max-width: 62ch;
+  font: 400 14px/1.5 var(--font-text);
+  color: var(--muted);
+}
+
+.admin__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ----------------------------------------------------------------- stats */
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.admin-stat {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 16px;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.admin-stat__label {
+  font: 500 11px/1.2 var(--font-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin-stat__value {
+  font: 400 28px/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.admin-stat__note {
+  font: 400 12px/1.4 var(--font-text);
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.admin-panel {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.admin-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-panel__title {
+  font: 500 14px/1.2 var(--font-text);
+  letter-spacing: 0.02em;
+}
+
+.admin-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--admin-gap);
+  align-items: start;
+}
+
+.admin-empty {
+  padding: 36px 16px;
+  text-align: center;
+  font: 400 14px/1.5 var(--font-text);
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- tables */
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 14px/1.4 var(--font-text);
+}
+
+/* A table is the one thing here allowed to be wider than the column. */
+.admin-scroll {
+  overflow-x: auto;
+}
+
+.admin-table th {
+  text-align: left;
+  font: 500 11px/1.2 var(--font-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.admin-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table tbody tr:hover {
+  background: color-mix(in oklab, var(--ink) 3%, transparent);
+}
+
+.admin-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-strong {
+  font-weight: 500;
+}
+
+.admin-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ----------------------------------------------------------------- chips */
+
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font: 500 11px/1.5 var(--font-text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-chip[data-tone="open"] {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.admin-chip[data-tone="work"] {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
+  color: var(--ink);
+}
+
+.admin-chip[data-tone="done"] {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  color: var(--muted);
+}
+
+.admin-chip[data-tone="off"] {
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding-inline: 14px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px/1 var(--font-text);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-btn:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.admin-btn[data-kind="primary"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.admin-btn[data-kind="primary"]:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.admin-btn[data-kind="quiet"] {
+  border-color: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  padding-inline: 4px;
+}
+
+.admin-btn[data-kind="quiet"]:hover {
+  background: transparent;
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.admin-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.admin-btn:disabled:hover {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.admin-btnrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ----------------------------------------------------------------- forms */
+
+.admin-field {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-label {
+  font: 500 12px/1.2 var(--font-text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin-input {
+  min-height: 42px;
+  padding-inline: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.4 var(--font-text);
+  width: 100%;
+}
+
+.admin-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.admin-input[data-size="price"] {
+  width: 9ch;
+  min-height: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-note {
+  font: 400 13px/1.5 var(--font-text);
+  color: var(--muted);
+}
+
+.admin-error {
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  font: 400 13px/1.5 var(--font-text);
+  color: var(--ink);
+}
+
+/* -------------------------------------------------- the sign-in page only */
+
+.admin-gate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.admin-gate__card {
+  width: 100%;
+  max-width: 400px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: clamp(24px, 4vw, 36px);
+  display: grid;
+  gap: 18px;
+}
+
+.admin-gate__title {
+  font: 400 27px/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.admin-gate__sub {
+  margin-top: 6px;
+  font: 400 14px/1.5 var(--font-text);
+  color: var(--muted);
+}
+
+/* The honest line about what this gate is. Quiet, but not hidden. */
+.admin-gate__truth {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font: 400 12px/1.5 var(--font-text);
+  color: var(--muted);
+}
+
+/* ----------------------------------------------------------- the narrows */
+
+@media (max-width: 899px) {
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin__rail {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    gap: 16px;
+  }
+
+  .admin__nav {
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    overflow-x: auto;
+    gap: 4px;
+  }
+
+  .admin__who {
+    margin-top: 0;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .admin__whomail {
+    display: none;
+  }
+
+  .admin__main {
+    padding: 24px 20px 56px;
+  }
+}

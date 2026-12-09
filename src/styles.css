@@ -1,0 +1,69 @@
+@import "tailwindcss" source(none);
+@source "../src";
+
+/*
+ * Tailwind is here for the ordering screens only (basket, sign-in, account,
+ * the counter), which are built from shadcn components. The landing page is
+ * built on the design kit in /assets: system.css owns the page, and it is
+ * linked after this file so it wins.
+ *
+ * Both read one palette. The values below are the brand tokens start.mjs
+ * printed, so a shadcn button on the basket screen is the same terracotta as
+ * a .btn on the landing page.
+ */
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+
+  --color-cream: #f7f2e9;
+  --color-sand: #ede4d6;
+  --color-espresso: #241c16;
+  --color-espresso-soft: #302822;
+  --color-amber: #b4521f;
+  --color-muted-ink: #665f57;
+  --color-hairline: #ddd3c4;
+
+  /* The ordering screens still name the accent by its colour; both point at
+     the one brand token, so the two halves of the site cannot drift. */
+  --color-terracotta: #b4521f;
+  --color-terracotta-deep: #93421a;
+}
+
+@theme inline {
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --color-background: var(--color-cream);
+  --color-foreground: var(--color-espresso);
+  --color-card: var(--color-cream);
+  --color-card-foreground: var(--color-espresso);
+  --color-popover: var(--color-cream);
+  --color-popover-foreground: var(--color-espresso);
+  --color-primary: var(--color-espresso);
+  --color-primary-foreground: var(--color-cream);
+  --color-secondary: var(--color-sand);
+  --color-secondary-foreground: var(--color-espresso);
+  --color-muted: var(--color-sand);
+  --color-muted-foreground: var(--color-muted-ink);
+  --color-accent: var(--color-amber);
+  --color-accent-foreground: var(--color-cream);
+  --color-destructive: #b3261e;
+  --color-destructive-foreground: var(--color-cream);
+  --color-border: var(--color-hairline);
+  --color-input: var(--color-hairline);
+  --color-ring: var(--color-amber);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-hairline);
+  }
+
+  /* The kit sets the page's own ground and ink; these reach the ordering
+     screens, which render outside its sections. */
+  body {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+}

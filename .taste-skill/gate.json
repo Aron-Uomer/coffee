@@ -1,0 +1,193 @@
+{
+ "start": "2026-12-08T09:32:27.840Z",
+ "round": 1,
+ "idle": 0,
+ "errors": 0,
+ "status": "done",
+ "history": [
+  {
+   "at": "2026-12-08T09:34:07.941Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-08T09:34:37.706Z",
+   "mode": "done",
+   "status": "done",
+   "reason": "Keep the cafe room as the hero and ship the open photo-upscale FAIL: the user chose it over a sharp library frame because it is the only image that makes the pa",
+   "round": 1
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "url": "http://localhost:3100/",
+  "root": null,
+  "kind": "place",
+  "category": "specialty coffee and pastries",
+  "primary": "Order coffee",
+  "rounds": 3,
+  "start": "2026-12-08T09:32:27.840Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "3a546525e5e6ca13:457dda4e",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "3a546525e5e6ca13",
+ "page": "http://localhost:3100/",
+ "found": {
+  "fails": [
+   {
+    "check": "photo-upscale",
+    "where": "main#top > section.hero.hero--place > picture.hero__bg > img \"img: The café from the door: wooden tabl\"",
+    "msg": "photo-room.webp: 1024x1024 shown at 1440x477, blown up 1.41x",
+    "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "photo-upscale"
+    ],
+    "wheres": [
+     "main#top > section.hero.hero--place > picture.hero__bg > img \"img: The café from the door: wooden tabl\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "section-gaps",
+    "where": "section#visit / section#menu",
+    "msg": "224px between these sections, -25% against the median 299px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#menu / section#roastery",
+    "msg": "414px between these sections, +38% against the median 299px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "main#top > section.hero.hero--place > picture.hero__bg > img \"photo-room.webp\"",
+    "msg": "3 photographs in more than one look: saturation from 0.16 to 0.55; the odd one out is photo-room.webp",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-credit",
+    "where": "(the page text)",
+    "msg": "1 library source (wikimedia): the page credits wikimedia; confirm each shows the client's own product, place or people",
+    "fix": "confirm the library photograph shows the client's own product, place or people; otherwise replace it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2) \"order coffee\"",
+    "msg": "\"order coffee\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "assumed",
+    "where": "div.hero-text > div.hero__text > p.hero__lead > span \"from 7am on weekdays\"",
+    "msg": "11 facts marked as assumed, for the report: \"from 7am on weekdays\", \"Mon to Fri 7am to 7pm Sat 8am to 8pm Sun 9am to 4pm\", \"$3.40\", \"$3.90\", \"$4.30\", \"$4.60\", \"$3.80\", \"$4.20\", \"$4.00\", \"$5.60\" and more",
+    "fix": "list each assumed fact in the report for the client to confirm, or take it from the brief",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#menu \"Coffee and pastriesEvery cup is made whe\"",
+    "msg": "the content fills 54% of the section's height (486 of 900px): 55% or more (40% WARN) (SR-3)",
+    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "section#menu \"Coffee and pastries\"",
+    "msg": "pictures, effects and mocks cover 17% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--place / section#visit",
+    "msg": "121px between these sections, -42% against the median 209px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "main#top > section.hero.hero--place > picture.hero__bg > img \"photo-room-phone.webp\"",
+    "msg": "8 photographs in more than one look: saturation from 0.16 to 0.58; the odd one out is photo-room-phone.webp",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 94,
+   "layout": 5
+  }
+ },
+ "open": [
+  {
+   "check": "photo-upscale",
+   "where": "main#top > section.hero.hero--place > picture.hero__bg > img \"img: The café from the door: wooden tabl\"",
+   "msg": "photo-room.webp: 1024x1024 shown at 1440x477, blown up 1.41x",
+   "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "photo-upscale"
+   ],
+   "wheres": [
+    "main#top > section.hero.hero--place > picture.hero__bg > img \"img: The café from the door: wooden tabl\""
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 10,
+ "at": "2026-12-08T09:34:37.707Z",
+ "doneReason": "Keep the cafe room as the hero and ship the open photo-upscale FAIL: the user chose it over a sharp library frame because it is the only image that makes the page look like Ambra, and no larger source exists in the project. A 2400px reshoot of the room from the door is the fix."
+}

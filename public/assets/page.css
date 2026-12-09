@@ -1,0 +1,279 @@
+/*
+ * Page CSS for the Ambra café page — only what the kit leaves to the page:
+ * the photograph ratios per breakpoint, and the tablet and phone screen
+ * counts (layout-v4.md section 2, The tablet).
+ *
+ * Nothing here restyles a kit part. Loaded last.
+ */
+
+/* The ratio is a class, not an inline style, so a breakpoint can change it.
+   1.3333 = 4:3, 1 = 1:1, 0.8 = 4:5. */
+.pl-photo[data-r="4:3"] {
+  --pl-r: 1.3333;
+}
+.pl-photo[data-r="1:1"] {
+  --pl-r: 1;
+}
+.pl-photo[data-r="4:5"] {
+  --pl-r: 0.8;
+}
+
+/* The goods tiles keep one ratio across the row at every width. */
+.tile--goods {
+  --tile-ratio: 1 / 1;
+}
+
+/* --------------------------------------------- the tablet and the phone
+   Below 1024 the kit stacks a .grid to one column, which would make a row of
+   four photographs four screens tall. Two-up and square keeps every section
+   inside its screens, and is the size the strip recipe asks for on a phone. */
+@media (max-width: 1023px) {
+  .grid > .pl-photo {
+    grid-column: auto / span 6;
+  }
+  .pl-photo[data-r="4:5"],
+  .pl-photo[data-r="4:3"] {
+    --pl-r: 1;
+  }
+  /* A 6/6 split stacks below 1024, as a split should: the words, then the
+     photograph across under them, so the screen ends in the photograph and
+     not in an empty band. A square at half the width would leave a tablet
+     screen two thirds empty. */
+  #visit .visit,
+  .split-stack .grid > .span-6,
+  :is(#visit, .split-stack) .grid > .pl-photo {
+    grid-column: 1 / -1;
+  }
+  #visit .grid > .pl-photo {
+    --pl-r: 1.3333;
+  }
+  /* Stacked, a square photograph fills a tall tablet screen that a 4:3 would
+     leave half empty; the visit keeps 4:3 because its panel is tall. */
+  .split-stack .grid > .pl-photo {
+    --pl-r: 1;
+  }
+
+  /* The goods tiles each carry a name, a price and a button under the
+     picture, so a wider picture keeps the row inside one screen. */
+  .tile--goods {
+    --tile-ratio: 4 / 3;
+  }
+}
+
+/* Between 1024 and 1279 a 6/6 split is still side by side but its columns
+   are narrow, so a square photograph leaves the screen half empty: it stands
+   4:5 there. (#made cannot use .pl-photo's height cap — the moment on it sets
+   the height itself.) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .split-stack .grid > .pl-photo {
+    --pl-r: 0.8;
+  }
+}
+
+/* The goods card carries a name, not a section heading (sections.md, Goods:
+   "only the name and the price"), so it takes the tile title's own type. The
+   name sits in a two-line slot, as the recipe asks, so a row of four keeps
+   one height whether a name wraps or not. */
+.tile__head > .tile__name {
+  margin: 0;
+  font: 500 var(--t-card) / 1.3 var(--font-text);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.tile--goods .tile__head {
+  align-items: start;
+  min-height: calc(2 * 1.3 * var(--t-card));
+}
+.tile--goods > .btn {
+  margin-top: auto;
+}
+
+/* The green beans stand taller on a phone, so the section is not mostly
+   words with a square at its foot. */
+@media (max-width: 639px) {
+  #beans .pl-photo {
+    --pl-r: 0.72;
+  }
+}
+
+/*
+ * The ordering screens, on the kit's tokens. They are not kit sections (their
+ * height comes from their content, not from the screen), so they take the
+ * ground and the rhythm tokens by hand.
+ */
+.app-page {
+  min-height: 100svh;
+  padding-top: calc(var(--nav, 72px) + 48px);
+  padding-bottom: calc(96px + var(--bar, 0px));
+  background: var(--p-bg, #f7f2e9);
+  color: var(--p-ink, #241c16);
+}
+
+.app-page h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  font-size: clamp(32px, 2.2vw + 24px, 48px);
+}
+
+.app-page h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-size: clamp(24px, 0.8vw + 21px, 32px);
+}
+
+/* ------------------------------------------------------- the footer name
+   `close--word` sets the name at .86 line-height inside a clipped box, so
+   the box ends above the glyphs and the directory under it reads as though
+   it is sitting on the letters. Give the row real air and let the descenders
+   out of the clip. */
+footer.closing > .wrap:has(> .closing__cta.close--word) {
+  row-gap: var(--s-10);
+}
+.closing__cta.close--word > .close__word {
+  padding-bottom: 0.1em;
+  overflow: visible;
+}
+@media (max-width: 639px) {
+  footer.closing > .wrap:has(> .closing__cta.close--word) {
+    row-gap: var(--s-8);
+  }
+}
+
+/* -------------------------------------------- a section grows, never covers
+   From 1280px up the kit gives a section a fixed `height` of whole screens,
+   relaxing it to a `min-height` only below that. Its own note explains why
+   the smaller breakpoints relax it: a fixed height "would lay its last rows
+   over the next section". That reasoning holds at 1280 too — the kit just
+   assumed a desktop window is as tall as the 900px it was drawn against.
+
+   Two cases break it. A short laptop window (1366x768 leaves about 660px of
+   viewport) makes one screen too little for content written to fit 708px, so
+   "Bags and grinds" and the product headers landed on the section below. And
+   the shop's height is not knowable in advance at any viewport: the grid is
+   three rows with everything showing and one row with a filter on, and the
+   cards grow taller as the columns widen.
+
+   So: keep the screen count as a floor everywhere and let a section grow past
+   it. This repeats the kit's own 640–1279 block, including making the section
+   a column so a `.fill` still reaches its foot.
+
+   At 1920x1080 every section still measures exactly its --h, so the rhythm is
+   untouched. At 1440x900 three grow, each because its content never fitted a
+   screen there and was being squeezed by the hard height: #shop to 2.23, a
+   product's #top to 1.06, and the footer to about 1.1 — the footer has to be
+   in here, since leaving it pinned puts 157–183px of its own links over the
+   page end on a short window. */
+@media (min-width: 1280px) {
+  main > :is(section, .section):not(.hero, .section--hero),
+  footer.closing {
+    height: auto;
+    min-height: calc(var(--h, 1) * 100vh);
+    min-height: calc(var(--h, 1) * 100svh);
+  }
+  /* :where() keeps this at no weight, so a page's own hiding of a section still wins */
+  :where(main > :is(section, .section):not(.hero, .section--hero), footer.closing) {
+    display: flex;
+    flex-direction: column;
+  }
+  main > :is(section, .section):not(.hero, .section--hero) > :is(.wrap, .container),
+  footer.closing > .wrap {
+    flex: 1 0 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+/* --------------------------------------------------------------- the shop
+   The dealt button look turns a secondary into a text link, which is right
+   for a page of prose and wrong for a shop: a filter needs an obvious
+   selected state and an Add control needs to look pressable. */
+.shop-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font: 500 15px/1 var(--font-text);
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.shop-tab:hover {
+  border-color: var(--ink);
+}
+.shop-tab[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+/* The Add control on a card: outlined, so a row of nine does not become a
+   row of nine filled buttons, but still clearly a button. */
+.btn.btn--add {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+}
+.btn.btn--add::after,
+.btn.btn--add > .m-arrow {
+  display: none;
+}
+.btn.btn--add:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+/* A coffee the roastery has run out of. It keeps its card and its page — the
+   harvest comes back — so the note sits exactly where the Add button was and
+   the photograph steps back rather than disappearing. */
+.sold-out-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+  font: 500 14px/1 var(--font-text);
+  letter-spacing: 0.02em;
+}
+
+.tile[data-sold-out] .tile__media img {
+  filter: saturate(0.35);
+  opacity: 0.75;
+}
+
+.tile[data-sold-out] .tile__price {
+  color: var(--muted);
+}
+
+/* The option pills in the add sheet, same idea. */
+.opt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font: 400 15px/1 var(--font-text);
+  cursor: pointer;
+}
+.opt-pill:hover {
+  border-color: var(--ink);
+}
+.opt-pill[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}

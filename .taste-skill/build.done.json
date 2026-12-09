@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://localhost:3100/",
+ "root": null,
+ "kind": "place",
+ "category": "specialty coffee and pastries",
+ "primary": "Order coffee",
+ "rounds": 3,
+ "start": "2026-12-08T09:32:27.840Z",
+ "by": "gate.mjs --start"
+}

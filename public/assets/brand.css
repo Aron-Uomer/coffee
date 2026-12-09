@@ -1,0 +1,27 @@
+/*
+ * Ambra Coffee — the palette start.mjs printed from the café's own colours
+ * (scripts/start.mjs brand --page place). Linked after layout.css, which
+ * resets --ly-scale.
+ */
+:root {
+  --p-bg: #f7f2e9;
+  --p-surface: #ede4d6;
+  --p-ink: #241c16;
+  --p-muted: #665f57;
+  --p-accent: #b4521f;
+  --p-accent-ink: #f7f2e9;
+  --p-action: #b4521f;
+  --p-action-ink: #f7f2e9;
+  --p-inv-bg: #241c16;
+  --p-inv-surface: #302822;
+  --p-inv-ink: #f7f2e9;
+  --p-inv-muted: #a09991;
+  --p-inv-accent: #b4521f;
+  --p-inv-accent-ink: #f7f2e9;
+  --p-inv-action: #b4521f;
+  --p-inv-action-ink: #f7f2e9;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-text: "Figtree", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+}

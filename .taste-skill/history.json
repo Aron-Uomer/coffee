@@ -1,0 +1,112 @@
+{
+ "palettes": [],
+ "types": [],
+ "dealt": [
+  "bricolage",
+  "source-serif",
+  "figtree"
+ ],
+ "moments": [
+  {
+   "id": "picture-develops",
+   "at": "2026-12-07T16:48:13.662Z",
+   "seed": "3e928750"
+  },
+  {
+   "id": "word-highlight",
+   "at": "2026-12-08T07:09:47.703Z",
+   "seed": "0468c949"
+  },
+  {
+   "id": "photo-chapters",
+   "at": "2026-12-08T07:09:47.841Z",
+   "seed": "7ab095eb"
+  },
+  {
+   "id": "picture-develops",
+   "at": "2026-12-08T07:09:48.004Z",
+   "seed": "d6644ad1"
+  },
+  {
+   "id": "word-highlight",
+   "at": "2026-12-08T07:09:48.188Z",
+   "seed": "2f97f2ba"
+  },
+  {
+   "id": "photo-chapters",
+   "at": "2026-12-08T07:10:20.473Z",
+   "seed": "732e4781"
+  }
+ ],
+ "photos": [
+  {
+   "trade": "cafe",
+   "draft": true,
+   "lead": "m147143943",
+   "ids": [
+    "m147143943",
+    "m187311853",
+    "m61713028",
+    "m28989985",
+    "m61713103",
+    "m189498721",
+    "m201752739",
+    "m62054123",
+    "m147143894",
+    "m147143898",
+    "c141",
+    "m61714648"
+   ],
+   "sections": [
+    "hero",
+    "bar",
+    "bar",
+    "roast",
+    "roast",
+    "hands",
+    "hands"
+   ],
+   "seed": "yq21x9",
+   "at": "2026-12-07T16:49:05.286Z"
+  },
+  {
+   "trade": "cafe",
+   "draft": true,
+   "lead": "m61716670",
+   "ids": [
+    "m61716670",
+    "m147143963",
+    "m189498721",
+    "m187311853",
+    "m28989985",
+    "m61713103",
+    "m61713362",
+    "m147143894",
+    "m147143898",
+    "m62054123",
+    "m201752739",
+    "m61714648"
+   ],
+   "sections": [
+    "hero",
+    "hero",
+    "hero",
+    "bar",
+    "bar",
+    "bar",
+    "bar",
+    "roast",
+    "roast",
+    "roast",
+    "roast",
+    "coffee",
+    "coffee",
+    "coffee",
+    "hands",
+    "hands"
+   ],
+   "seed": "h0kfx5",
+   "at": "2026-12-08T07:08:08.202Z"
+  }
+ ]
+}

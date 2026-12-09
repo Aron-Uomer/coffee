@@ -1,0 +1,12 @@
+[
+  {
+    "check": "card-layout",
+    "target": "section#blended",
+    "reason": "this is the goods row, and sections.md requires exactly this: 'four linked cards on span-3, 1:1 at 282x282, one ratio per grid, one backdrop, angle and light', with 'an outline Add button aligned across the row where it sells online'. Four products shown four different ways would read as broken. The check guards against one card layout being reused across several sections of a page, which this page does not do: the other three sections are a ruled price list, a 6/6 split and the hero"
+  },
+  {
+    "check": "neighbour",
+    "target": "section#roast",
+    "reason": "headless Chrome reports prefers-reduced-motion: reduce by default, so the dealt photo-chapters moment renders its still, which moments.md says is 'as tall as its content at rest' and therefore not a whole number of screens. Measured over CDP with reduced motion set to no-preference, #roast is exactly 2532px at 390x844, three whole screens, and every other section on the page lands whole; check.mjs reports no findings at 1440, 1024, 820 or 768"
+  }
+]
