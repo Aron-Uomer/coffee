@@ -380,3 +380,97 @@ footer.closing > .wrap:has(> .closing__cta.close--word) {
   opacity: 0.6;
   cursor: progress;
 }
+
+/* ------------------------------------------------- the telebirr simulation
+   Styled as its own small brand inside our dialog, because a payment sheet
+   that looks like the rest of the page does not read as a payment sheet.
+   The "demonstration" line is deliberately hard to miss. */
+.tb-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 999px;
+  background: #1a7fc1;
+  color: #fff;
+}
+
+.tb-sim {
+  margin-top: 14px;
+  padding: 8px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  font: 500 12px/1.4 var(--font-text);
+  color: var(--muted);
+  text-align: center;
+}
+
+.tb-state {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 26px 0 8px;
+  text-align: center;
+}
+
+.tb-state__head {
+  font: 500 16px/1.3 var(--font-text);
+  color: var(--ink);
+}
+
+.tb-state__sub {
+  font: 400 13px/1.5 var(--font-text);
+  color: var(--muted);
+  max-width: 34ch;
+}
+
+.tb-tick {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #1a7fc1;
+  color: #fff;
+}
+
+/* The telebirr field. Its own classes, not the desk's: admin.css is only
+   loaded on /admin, so the label and input had no styles at all here and sat
+   on one line. */
+.tb-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.tb-label {
+  font: 500 12px/1.2 var(--font-text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tb-input {
+  width: 100%;
+  min-height: 46px;
+  padding-inline: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.4 var(--font-text);
+  letter-spacing: 0.02em;
+}
+
+.tb-input:focus-visible {
+  outline: 2px solid #1a7fc1;
+  outline-offset: -1px;
+}
+
+.tb-error {
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  font: 400 13px/1.4 var(--font-text);
+  color: var(--ink);
+}

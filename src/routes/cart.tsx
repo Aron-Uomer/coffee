@@ -10,6 +10,7 @@ import { formatPrice } from "@/lib/products";
 import { readProfile } from "@/lib/shop/api/auth";
 import { placeOrder, type Fulfillment } from "@/lib/shop/api/orders";
 import { useSession } from "@/hooks/use-session";
+import { TelebirrDialog } from "@/components/site/telebirr";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -33,6 +34,13 @@ function CartPage() {
   const { user } = useSession();
   const navigate = useNavigate();
   const [fulfillment, setFulfillment] = useState<Fulfillment>("pickup");
+  /*
+   * How they say they will pay. Simulated: see components/site/telebirr.tsx.
+   * Nothing is charged and nothing about it is stored — the order is written
+   * exactly as it was before this existed.
+   */
+  const [pay, setPay] = useState<"telebirr" | "collection">("telebirr");
+  const [payingNow, setPayingNow] = useState(false);
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,12 +60,25 @@ function CartPage() {
     };
   }, [user]);
 
+  /* The button either opens the simulated payment or places the order. */
   async function submit() {
     if (busy || items.length === 0) return;
     if (!user) {
       await navigate({ to: "/auth", search: { redirect: "/cart" } });
       return;
     }
+    if (pay === "telebirr") {
+      setPayingNow(true);
+      return;
+    }
+    await place();
+  }
+
+  async function place(reference?: string) {
+    // `submit` has already sent anyone signed out to /auth; this keeps the
+    // compiler happy and guards the telebirr callback, which lands later.
+    if (!user) return;
+    setPayingNow(false);
     setBusy(true);
     try {
       const order = await placeOrder({
@@ -68,7 +89,7 @@ function CartPage() {
         note,
       });
       cart.clear();
-      toast.success("Order sent to the counter");
+      toast.success(reference ? `Paid with telebirr · ${reference}` : "Order sent to the roastery");
       await navigate({ to: "/orders/$id", params: { id: order.id } });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not place your order");
@@ -212,6 +233,26 @@ function CartPage() {
               className="mt-1.5 w-full resize-none rounded-2xl bg-primary-foreground/10 px-4 py-3 text-sm outline-none placeholder:text-primary-foreground/50"
             />
 
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-primary-foreground/70">
+              How would you like to pay?
+            </p>
+            <div className="mt-1.5 grid grid-cols-2 rounded-full bg-primary-foreground/10 p-1">
+              {(["telebirr", "collection"] as const).map((option) => (
+                <Button
+                  variant="bare"
+                  size="bare"
+                  key={option}
+                  aria-pressed={pay === option}
+                  onClick={() => setPay(option)}
+                  className={`rounded-full py-2 text-xs font-bold uppercase tracking-widest transition-colors ${
+                    pay === option ? "bg-cream text-primary" : "text-primary-foreground/70"
+                  }`}
+                >
+                  {option === "telebirr" ? "telebirr" : "On collection"}
+                </Button>
+              ))}
+            </div>
+
             <div className="mt-6 flex items-baseline justify-between border-t border-primary-foreground/15 pt-5">
               <span className="text-sm uppercase tracking-widest text-primary-foreground/70">
                 Total
@@ -226,13 +267,28 @@ function CartPage() {
               disabled={busy}
               className="btn btn--primary mt-6 w-full"
             >
-              {busy ? "Sending" : user ? "Place the order" : "Sign in to order"}
+              {busy
+                ? "Sending"
+                : !user
+                  ? "Sign in to order"
+                  : pay === "telebirr"
+                    ? `Pay ${formatPrice(total)} with telebirr`
+                    : "Place the order"}
             </Button>
             <p className="mt-3 text-center text-xs leading-relaxed text-primary-foreground/60">
-              No online payment yet. We confirm the order by email and take payment on collection or
-              on delivery.
+              {pay === "telebirr"
+                ? "The telebirr step is a demonstration — nothing is charged and no money moves."
+                : "Pay at the roastery when you collect, or when the parcel is invoiced."}
             </p>
           </aside>
+
+          {/* Simulated: nothing is charged, nothing about it is stored. */}
+          <TelebirrDialog
+            open={payingNow}
+            amount={total}
+            onCancel={() => setPayingNow(false)}
+            onPaid={(reference) => void place(reference)}
+          />
         </div>
       )}
     </AppShell>
