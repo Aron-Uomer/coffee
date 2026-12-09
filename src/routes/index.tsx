@@ -55,7 +55,7 @@ function HomePage() {
       <section className="section" id="visit" data-place="visit" aria-labelledby="visit-h">
         <div className="wrap">
           <div className="section-head">
-            <h2 id="visit-h">Visit</h2>
+            <h2 id="visit-h">Visit {cafe.fullName}</h2>
           </div>
           <div className="grid grid--top">
             <VisitPanel link={{ label: "How to find us", to: "/visit" }} />

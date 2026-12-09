@@ -83,6 +83,22 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+/*
+ * Cache-busting for the kit's assets.
+ *
+ * Everything under /assets is served with `immutable, max-age=31536000`, and
+ * these files are not content-hashed — `page.css` is always `page.css`. So a
+ * deploy that changed the CSS reached nobody: browsers and the CDN kept the
+ * copy they already had, and the hosted site rendered an unstyled order
+ * tracker while localhost looked correct.
+ *
+ * `__BUILD_ID__` is replaced at build time (see vite.config.ts), so each
+ * deploy asks for a different URL and the immutable caching becomes true
+ * instead of a trap.
+ */
+declare const __BUILD_ID__: string;
+const v = (path: string) => `${path}?v=${__BUILD_ID__}`;
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -114,26 +130,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // The kit owns the page. Tailwind is not loaded here: only the ordering
       // screens use it, and AppShell brings it with them (68 KiB the café
       // page would never touch). ui/cards.css likewise: nothing uses .card.
-      { rel: "stylesheet", href: "/assets/system.css" },
-      { rel: "stylesheet", href: "/assets/motion/motion.css" },
-      { rel: "stylesheet", href: "/assets/layout/layout.css" },
-      { rel: "stylesheet", href: "/assets/moments/picture-develops/moment.css" },
-      { rel: "stylesheet", href: "/assets/moments/photo-chapters/moment.css" },
-      { rel: "stylesheet", href: "/assets/moments/word-highlight/moment.css" },
+      { rel: "stylesheet", href: v("/assets/system.css") },
+      { rel: "stylesheet", href: v("/assets/motion/motion.css") },
+      { rel: "stylesheet", href: v("/assets/layout/layout.css") },
+      { rel: "stylesheet", href: v("/assets/moments/picture-develops/moment.css") },
+      { rel: "stylesheet", href: v("/assets/moments/photo-chapters/moment.css") },
+      { rel: "stylesheet", href: v("/assets/moments/word-highlight/moment.css") },
       // After layout.css, which resets --ly-scale.
-      { rel: "stylesheet", href: "/assets/brand.css" },
-      { rel: "stylesheet", href: "/assets/page.css" },
+      { rel: "stylesheet", href: v("/assets/brand.css") },
+      { rel: "stylesheet", href: v("/assets/page.css") },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "modulepreload", href: "/assets/moments/moments.js" },
-      { rel: "modulepreload", href: "/assets/moments/lib.js" },
-      { rel: "modulepreload", href: "/assets/moments/picture-develops/moment.js" },
-      { rel: "modulepreload", href: "/assets/moments/photo-chapters/moment.js" },
+      { rel: "modulepreload", href: v("/assets/moments/moments.js") },
+      { rel: "modulepreload", href: v("/assets/moments/lib.js") },
+      { rel: "modulepreload", href: v("/assets/moments/picture-develops/moment.js") },
+      { rel: "modulepreload", href: v("/assets/moments/photo-chapters/moment.js") },
     ],
     // Only the paint guard goes in the head. The kit's three enhancement
     // modules are loaded after hydration (useKit below): they rewrite the nav
     // and the hero in place, and a module in the head wins the race against
     // React, which then finds a DOM it did not render.
-    scripts: [{ src: "/assets/guards.js" }],
+    scripts: [{ src: v("/assets/guards.js") }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -174,7 +190,11 @@ function RootShell({ children }: { children: ReactNode }) {
  * it has to run after React owns the tree, not before it. The page is whole
  * and readable without any of it.
  */
-const KIT_MODULES = ["/assets/system.js", "/assets/motion/motion.js", "/assets/layout/layout.js"];
+const KIT_MODULES = [
+  "/assets/system.js",
+  "/assets/motion/motion.js",
+  "/assets/layout/layout.js",
+].map(v);
 
 function useKit() {
   useEffect(() => {

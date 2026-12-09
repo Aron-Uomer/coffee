@@ -4,6 +4,7 @@ import { Coffee, Inbox, LayoutDashboard, LogOut, Package, Users } from "lucide-r
 
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "@/styles.css?url";
+import { adminCss } from "@/lib/asset-version";
 import { adminSignOut, type Admin } from "@/lib/shop/api/admin";
 
 /*
@@ -46,7 +47,7 @@ export function AdminShell({
   return (
     <>
       <link rel="stylesheet" href={appCss} precedence="default" />
-      <link rel="stylesheet" href="/assets/admin.css" precedence="default" />
+      <link rel="stylesheet" href={adminCss} precedence="default" />
 
       <div className="admin">
         <aside className="admin__rail">

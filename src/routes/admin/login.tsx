@@ -2,6 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import appCss from "@/styles.css?url";
+import { adminCss } from "@/lib/asset-version";
 import {
   adminSignIn,
   canCreateFirstAdmin,
@@ -84,7 +85,7 @@ function AdminLogin() {
   return (
     <>
       <link rel="stylesheet" href={appCss} precedence="default" />
-      <link rel="stylesheet" href="/assets/admin.css" precedence="default" />
+      <link rel="stylesheet" href={adminCss} precedence="default" />
 
       <main className="admin-gate" id="top">
         <div className="admin-gate__card">
