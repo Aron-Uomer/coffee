@@ -80,7 +80,12 @@ function nav() {
     document.body.classList.toggle('nav-locked', open);
     if (toggle) { toggle.setAttribute('aria-expanded', String(open)); toggle.innerHTML = open ? cross : bars; }
   };
-  toggle?.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+  // The app owns the burger (see components/kit/nav.tsx): React re-renders
+  // this bar and would drop a listener bound here. Binding both would also
+  // toggle twice per click.
+  if (toggle && !toggle.hasAttribute('data-react-toggle')) {
+    toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+  }
   nav.querySelectorAll('.nav__item').forEach(item => {
     if (!item.querySelector('.nav__menu')) return;
     let btn = item.querySelector('.nav__expand');

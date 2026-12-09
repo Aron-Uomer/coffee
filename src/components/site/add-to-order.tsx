@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -73,6 +73,16 @@ export function AddToOrder({
   const [choice, setChoice] = useState<Choice>(defaultChoice);
   const [qty, setQty] = useState(1);
 
+  /*
+   * The shop is server-rendered, so this button exists in the HTML before
+   * React has attached anything to it. A click in that window did nothing at
+   * all and looked like a broken button — which is what "sometimes it does
+   * not work" was. It cannot be made to work before hydration, but it can
+   * stop pretending to be ready.
+   */
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+
   function start() {
     setChoice(defaultChoice);
     setQty(1);
@@ -92,6 +102,8 @@ export function AddToOrder({
       <button
         type="button"
         onClick={start}
+        disabled={!ready}
+        aria-busy={!ready}
         aria-label={`Choose a bag of ${product.name}`}
         className={className ?? "btn btn--secondary"}
       >
