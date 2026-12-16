@@ -3,14 +3,17 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { StatusChip } from "@/components/admin/bits";
+import { ReceiptReview } from "@/components/admin/receipt-review";
 import { sumTotals, when } from "@/components/admin/format";
 import { useDesk } from "@/components/admin/desk";
 import { AdminShell, Empty, Panel, Stat } from "@/components/admin/shell";
 import { isPending } from "@/lib/order-status";
 import { formatPrice } from "@/lib/products";
 import {
+  canTakeReceipts,
   orderCount,
   orderRef,
+  paymentLabel,
   setOrderStatus,
   type Order,
   type OrderStatus,
@@ -52,7 +55,41 @@ async function move(id: string, status: OrderStatus, note: string, after: () => 
   }
 }
 
-function OrderRow({ order, after }: { order: Order; after: () => void }) {
+/** Payment is its own axis: paid-and-unroasted is a normal state. */
+function PaymentCell({ order, onOpen }: { order: Order; onOpen: () => void }) {
+  if (!canTakeReceipts) return <span className="admin-sub">—</span>;
+  const tone =
+    order.paymentState === "verified"
+      ? "done"
+      : order.paymentState === "submitted"
+        ? "open"
+        : order.paymentState === "rejected"
+          ? "off"
+          : "work";
+  return (
+    <>
+      <span className="admin-chip" data-tone={tone}>
+        {paymentLabel[order.paymentState]}
+      </span>
+      {order.hasReceipt && (
+        <button type="button" className="admin-btn" data-kind="quiet" onClick={onOpen}>
+          See the receipt
+        </button>
+      )}
+      {order.paymentNote && <span className="admin-sub">“{order.paymentNote}”</span>}
+    </>
+  );
+}
+
+function OrderRow({
+  order,
+  after,
+  onReview,
+}: {
+  order: Order;
+  after: () => void;
+  onReview: (order: Order) => void;
+}) {
   const step = next[order.status];
   const bags = orderCount(order);
 
@@ -85,6 +122,9 @@ function OrderRow({ order, after }: { order: Order; after: () => void }) {
 
       <td>
         <StatusChip status={order.status} />
+      </td>
+      <td>
+        <PaymentCell order={order} onOpen={() => onReview(order)} />
       </td>
       <td>{when(order.createdAt)}</td>
       <td className="admin-num">{formatPrice(order.total)}</td>
@@ -130,6 +170,7 @@ function Orders() {
   const { admin } = Route.useRouteContext();
   const { orders, refresh } = useDesk();
   const [show, setShow] = useState<Show>("open");
+  const [reviewing, setReviewing] = useState<Order | null>(null);
 
   const open = useMemo(() => orders.filter((order) => isPending(order.status)), [orders]);
   const done = useMemo(() => orders.filter((order) => !isPending(order.status)), [orders]);
@@ -192,6 +233,7 @@ function Orders() {
                   <th>Order</th>
                   <th>Bags</th>
                   <th>Status</th>
+                  <th>Payment</th>
                   <th>Placed</th>
                   <th className="admin-num">Total</th>
                   <th>Move it on</th>
@@ -199,13 +241,15 @@ function Orders() {
               </thead>
               <tbody>
                 {shown.map((order) => (
-                  <OrderRow key={order.id} order={order} after={refresh} />
+                  <OrderRow key={order.id} order={order} after={refresh} onReview={setReviewing} />
                 ))}
               </tbody>
             </table>
           </div>
         )}
       </Panel>
+
+      <ReceiptReview order={reviewing} onClose={() => setReviewing(null)} onDone={refresh} />
     </AdminShell>
   );
 }

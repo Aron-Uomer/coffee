@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and, desc, eq, sql as raw } from "drizzle-orm";
+import { and, desc, eq, ne, sql as raw } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "./db";
@@ -349,6 +349,14 @@ const serialiseOrder = (row: OrderDbRow) => ({
   }[],
   total: Number(row.total),
   updates: row.updates as { status: string; at: string }[],
+  paymentState: row.paymentState as "awaiting" | "submitted" | "verified" | "rejected",
+  /* The image is deliberately NOT in here. An order list would otherwise
+     carry a few megabytes of base64 per row; `fnReceipt` fetches one on
+     demand, for the one person allowed to see it. */
+  hasReceipt: row.receiptData !== null,
+  receiptName: row.receiptName,
+  receiptAt: row.receiptAt ? row.receiptAt.toISOString() : null,
+  paymentNote: row.paymentNote,
 });
 
 /** Only ever the signed-in customer's own orders — no id is accepted. */
@@ -521,3 +529,120 @@ export const fnDesk = createServerFn({ method: "GET" }).handler(async () => {
     })),
   };
 });
+
+/* --------------------------------------------------------------- receipts
+
+   Payment is by uploaded receipt: the buyer pays in their telebirr or banking
+   app and uploads the confirmation, and the roastery looks at it. There is no
+   payment integration and nothing here pretends to be one.
+
+   The image is stored base64 in the order row. At real volume that would be
+   object storage and a URL; for a handful of uploads it keeps everything in
+   one place with nothing extra to secure. */
+
+/* Generous for a phone screenshot and small enough to go over the Neon HTTP
+   driver in one request. Base64 inflates by about a third, so the stored
+   string is ~1.4x this. */
+const MAX_RECEIPT_BYTES = 3 * 1024 * 1024;
+
+const receiptTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"] as const;
+
+export const fnUploadReceipt = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      orderId: z.string().uuid(),
+      /* A data URL from the file input, checked here rather than trusted. */
+      dataUrl: z
+        .string()
+        .min(32)
+        .max(Math.ceil(MAX_RECEIPT_BYTES * 1.4) + 1024),
+      name: z.string().max(200).optional(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const user = await requireUser();
+
+    const match = /^data:([a-z/+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(data.dataUrl);
+    if (!match?.[1] || !match[2]) throw new Error("That file could not be read.");
+    const [, mime, body] = match;
+    if (!receiptTypes.includes(mime as (typeof receiptTypes)[number])) {
+      throw new Error("Upload a JPEG, PNG, WebP or PDF.");
+    }
+    // Base64 length to bytes, so the real size is checked and not the string.
+    const bytes = Math.floor((body.length * 3) / 4);
+    if (bytes > MAX_RECEIPT_BYTES) throw new Error("That file is over 3 MB. Try a smaller one.");
+
+    /* Scoped to the owner in the WHERE, so an id from somebody else's order
+       updates nothing rather than attaching a receipt to it. A verified
+       payment is not overwritten — re-uploading after that needs the
+       roastery to reject it first. */
+    const updated = await db()
+      .update(orders)
+      .set({
+        receiptData: data.dataUrl,
+        receiptType: mime,
+        receiptName: data.name?.slice(0, 200) ?? null,
+        receiptAt: new Date(),
+        paymentState: "submitted",
+        paymentNote: null,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(orders.id, data.orderId),
+          eq(orders.userId, user.id),
+          ne(orders.paymentState, "verified"),
+        ),
+      )
+      .returning({ id: orders.id });
+
+    if (updated.length === 0) {
+      throw new Error("That order is not yours, or its payment is already confirmed.");
+    }
+    return { ok: true };
+  });
+
+/** The image itself. Its owner or the roastery, nobody else. */
+export const fnReceipt = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ orderId: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const user = await requireUser();
+    const [row] = await db()
+      .select({
+        userId: orders.userId,
+        receiptData: orders.receiptData,
+        receiptType: orders.receiptType,
+        receiptName: orders.receiptName,
+      })
+      .from(orders)
+      .where(eq(orders.id, data.orderId))
+      .limit(1);
+
+    if (!row || !row.receiptData) return null;
+    if (row.userId !== user.id && !user.isAdmin) throw new Error("That is not your receipt.");
+    return { dataUrl: row.receiptData, type: row.receiptType, name: row.receiptName };
+  });
+
+/** The roastery's verdict on a receipt. */
+export const fnSetPaymentState = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      orderId: z.string().uuid(),
+      state: z.enum(["awaiting", "submitted", "verified", "rejected"]),
+      note: z.string().max(500).optional(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const result = await db()
+      .update(orders)
+      .set({
+        paymentState: data.state,
+        paymentNote: data.note?.trim() || null,
+        updatedAt: new Date(),
+      })
+      .where(eq(orders.id, data.orderId))
+      .returning({ id: orders.id });
+    if (result.length === 0) throw new Error("That order no longer exists.");
+    return { ok: true };
+  });

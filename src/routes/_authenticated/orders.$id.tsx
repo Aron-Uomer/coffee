@@ -1,12 +1,13 @@
 import { AppShell } from "@/components/kit/app-shell";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 
 import { orderOptions, useOrdersSync } from "@/lib/account-queries";
 import { orderStep, statusLabel } from "@/lib/order-status";
 import { orderRef } from "@/lib/shop/api/orders";
 import { formatPrice } from "@/lib/products";
 import { OrderTracker } from "@/components/site/order-tracker";
+import { ReceiptUpload } from "@/components/site/receipt-upload";
 
 export const Route = createFileRoute("/_authenticated/orders/$id")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(orderOptions(params.id)),
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/orders/$id")({
 function OrderPage() {
   const { id } = Route.useParams();
   const { data: order } = useSuspenseQuery(orderOptions(id));
+  const queryClient = useQueryClient();
   useOrdersSync();
 
   if (!order) {
@@ -81,6 +83,16 @@ function OrderPage() {
             </p>
           )}
         </>
+      )}
+
+      {/* Pay by uploading a receipt. Nothing here takes a payment. */}
+      {order.status !== "cancelled" && (
+        <div className="mt-6">
+          <ReceiptUpload
+            order={order}
+            onUploaded={() => void queryClient.invalidateQueries({ queryKey: ["order", id] })}
+          />
+        </div>
       )}
 
       <ul className="mt-6 divide-y divide-border rounded-4xl border border-border bg-card px-6">

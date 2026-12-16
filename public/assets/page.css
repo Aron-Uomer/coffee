@@ -474,3 +474,103 @@ footer.closing > .wrap:has(> .closing__cta.close--word) {
   font: 400 13px/1.4 var(--font-text);
   color: var(--ink);
 }
+
+/* ---------------------------------------------------- paying by receipt
+   The buyer pays in their own telebirr or banking app and uploads the
+   confirmation; the roastery looks at it. There is no payment integration
+   anywhere in this project. */
+.pay-box {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 20px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.pay-box[data-state="verified"] {
+  border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+
+.pay-box[data-state="rejected"] {
+  border-color: var(--accent);
+}
+
+.pay-box__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 16px/1.3 var(--font-text);
+  color: var(--ink);
+}
+
+.pay-box__sub,
+.pay-box__fine {
+  font: 400 13px/1.55 var(--font-text);
+  color: var(--muted);
+  max-width: 58ch;
+}
+
+.pay-box__fine {
+  font-size: 12px;
+}
+
+.pay-box__why {
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  font: 400 14px/1.5 var(--font-text);
+  color: var(--ink);
+}
+
+.pay-box__rows {
+  width: 100%;
+  max-width: 420px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.pay-box__rows > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font: 400 14px/1.4 var(--font-text);
+}
+
+.pay-box__rows > li > span:first-child {
+  color: var(--muted);
+}
+
+/* The file input is visually hidden inside the label, so the label is the
+   button. Keeping the input focusable means it still reaches the keyboard. */
+.pay-box__pick {
+  cursor: pointer;
+}
+
+.pay-box__pick:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The receipt, on the desk. */
+.rcpt {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-height: 120px;
+  align-content: center;
+}
+
+.rcpt img {
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+}

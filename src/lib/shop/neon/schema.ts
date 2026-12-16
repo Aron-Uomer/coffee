@@ -114,6 +114,18 @@ export const orders = pgTable(
     updates: jsonb("updates")
       .notNull()
       .default(sql`'[]'::jsonb`),
+
+    /* Payment by uploaded receipt. The buyer pays in their own telebirr or
+       banking app and uploads the confirmation; the roastery looks at it.
+       The image is base64 in the row — see drizzle/neon/0001_receipts.sql for
+       why that is acceptable here and would not be at real volume. */
+    paymentState: text("payment_state").notNull().default("awaiting"),
+    receiptData: text("receipt_data"),
+    receiptType: text("receipt_type"),
+    receiptName: text("receipt_name"),
+    receiptAt: timestamp("receipt_at", { withTimezone: true }),
+    /* Why it was rejected, so the buyer can fix it and upload again. */
+    paymentNote: text("payment_note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

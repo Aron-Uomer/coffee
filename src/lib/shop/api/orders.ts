@@ -4,10 +4,12 @@ import {
   isOpen,
   orderCount,
   orderRef,
+  paymentLabel,
   type Fulfillment,
   type Order,
   type OrderItem,
   type OrderStatus,
+  type PaymentState,
 } from "../order-shape";
 import type { DraftItem } from "../pricing";
 import { usingNeon } from "./backend";
@@ -19,8 +21,32 @@ import { usingNeon } from "./backend";
  * pages that care re-read after they act instead of being told.
  */
 
-export type { DraftItem, Fulfillment, Order, OrderItem, OrderStatus };
-export { isOpen, orderCount, orderRef };
+export type { DraftItem, Fulfillment, Order, OrderItem, OrderStatus, PaymentState };
+export { isOpen, orderCount, orderRef, paymentLabel };
+
+/*
+ * Payment by receipt only exists on Neon: browser storage has nowhere worth
+ * putting an image, and no second person to show it to. The calls below
+ * refuse rather than pretending, and the UI asks `canTakeReceipts` instead of
+ * finding out the hard way.
+ */
+export const canTakeReceipts = usingNeon;
+
+const notHere = () => Promise.reject(new Error("Uploading a receipt needs the database backend."));
+
+export const uploadReceipt = (orderId: string, dataUrl: string, name?: string): Promise<void> =>
+  usingNeon ? nn.uploadReceipt(orderId, dataUrl, name) : notHere();
+
+export const getReceipt = (
+  orderId: string,
+): Promise<{ dataUrl: string; type: string | null; name: string | null } | null> =>
+  usingNeon ? nn.getReceipt(orderId) : Promise.resolve(null);
+
+export const setPaymentState = (
+  orderId: string,
+  state: PaymentState,
+  note?: string,
+): Promise<void> => (usingNeon ? nn.setPaymentState(orderId, state, note) : notHere());
 export { orderStatuses, fulfillments } from "../order-shape";
 
 type PlaceInput = {

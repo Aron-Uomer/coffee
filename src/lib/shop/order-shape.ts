@@ -29,6 +29,17 @@ export const orderItemSchema = z.object({
   choice: choiceSchema.optional(),
 });
 
+export const paymentStates = ["awaiting", "submitted", "verified", "rejected"] as const;
+export type PaymentState = (typeof paymentStates)[number];
+
+/** What the buyer is told, and what the desk sees in the order book. */
+export const paymentLabel: Record<PaymentState, string> = {
+  awaiting: "Awaiting payment",
+  submitted: "Receipt under review",
+  verified: "Paid",
+  rejected: "Receipt not accepted",
+};
+
 export const orderSchema = z.object({
   id: z.string().min(1),
   userId: z.string().min(1),
@@ -40,6 +51,13 @@ export const orderSchema = z.object({
   items: z.array(orderItemSchema).min(1),
   total: z.number().nonnegative(),
   updates: z.array(z.object({ status: z.enum(orderStatuses), at: z.string() })),
+  /* Payment lives apart from the roasting status: an order can be paid and
+     not yet roasted, or roasted and still awaiting a receipt. */
+  paymentState: z.enum(paymentStates).default("awaiting"),
+  hasReceipt: z.boolean().default(false),
+  receiptName: z.string().nullable().default(null),
+  receiptAt: z.string().nullable().default(null),
+  paymentNote: z.string().nullable().default(null),
 });
 
 export const ordersSchema = z.array(orderSchema);

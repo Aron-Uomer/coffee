@@ -50,17 +50,44 @@ const orderSchema = z.object({
   items: z.array(orderItemSchema).min(1),
   total: z.number().nonnegative(),
   updates: z.array(z.object({ status: z.enum(orderStatuses), at: z.string() })),
+  /* Payment by receipt is a Neon feature — there is nowhere worth putting an
+     image on browser storage. Optional here, and filled in on read, so an
+     order written before this existed still parses. */
+  paymentState: z.enum(["awaiting", "submitted", "verified", "rejected"]).optional(),
+  hasReceipt: z.boolean().optional(),
+  receiptName: z.string().nullable().optional(),
+  receiptAt: z.string().nullable().optional(),
+  paymentNote: z.string().nullable().optional(),
 });
 
 const ordersSchema = z.array(orderSchema);
 
 export type OrderItem = z.infer<typeof orderItemSchema>;
-export type Order = z.infer<typeof orderSchema>;
+
+type StoredOrder = z.infer<typeof orderSchema>;
+
+/** What the rest of the app sees: the payment fields are always present. */
+export type Order = StoredOrder & {
+  paymentState: "awaiting" | "submitted" | "verified" | "rejected";
+  hasReceipt: boolean;
+  receiptName: string | null;
+  receiptAt: string | null;
+  paymentNote: string | null;
+};
+
+const hydrate = (order: StoredOrder): Order => ({
+  ...order,
+  paymentState: order.paymentState ?? "awaiting",
+  hasReceipt: order.hasReceipt ?? false,
+  receiptName: order.receiptName ?? null,
+  receiptAt: order.receiptAt ?? null,
+  paymentNote: order.paymentNote ?? null,
+});
 
 export const ordersKey = KEY.orders;
 export const watchOrders = (listener: () => void) => subscribe(KEY.orders, listener);
 
-const loadAll = () => read(KEY.orders, ordersSchema, [] as Order[]);
+const loadAll = (): Order[] => read(KEY.orders, ordersSchema, [] as StoredOrder[]).map(hydrate);
 const saveAll = (orders: Order[]) => write(KEY.orders, orders);
 const round = (value: number) => Math.round(value * 100) / 100;
 
@@ -140,6 +167,11 @@ export function placeOrder(input: {
     items,
     total,
     updates: [{ status: "placed", at: now }],
+    paymentState: "awaiting",
+    hasReceipt: false,
+    receiptName: null,
+    receiptAt: null,
+    paymentNote: null,
   };
   saveAll([...loadAll(), order]);
   return order;

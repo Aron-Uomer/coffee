@@ -1,5 +1,20 @@
-import { fnAllOrders, fnMyOrder, fnMyOrders, fnPlaceOrder, fnSetOrderStatus } from "../neon/server";
-import { isOpen, type Fulfillment, type Order, type OrderStatus } from "../order-shape";
+import {
+  fnAllOrders,
+  fnMyOrder,
+  fnMyOrders,
+  fnPlaceOrder,
+  fnReceipt,
+  fnSetOrderStatus,
+  fnSetPaymentState,
+  fnUploadReceipt,
+} from "../neon/server";
+import {
+  isOpen,
+  type Fulfillment,
+  type Order,
+  type OrderStatus,
+  type PaymentState,
+} from "../order-shape";
 import type { DraftItem } from "../pricing";
 
 /*
@@ -64,4 +79,28 @@ export async function listClosed(): Promise<Order[]> {
 /* No push channel on Postgres-over-HTTP; the desk re-reads when it acts. */
 export function watchOrders(): () => void {
   return () => {};
+}
+
+/* ---------------------------------------------------------------- receipts */
+
+export async function uploadReceipt(
+  orderId: string,
+  dataUrl: string,
+  name?: string,
+): Promise<void> {
+  await fnUploadReceipt({ data: { orderId, dataUrl, ...(name ? { name } : {}) } });
+}
+
+export async function getReceipt(
+  orderId: string,
+): Promise<{ dataUrl: string; type: string | null; name: string | null } | null> {
+  return fnReceipt({ data: { orderId } });
+}
+
+export async function setPaymentState(
+  orderId: string,
+  state: PaymentState,
+  note?: string,
+): Promise<void> {
+  await fnSetPaymentState({ data: { orderId, state, ...(note ? { note } : {}) } });
 }
